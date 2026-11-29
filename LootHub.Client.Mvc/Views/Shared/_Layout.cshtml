@@ -25,7 +25,7 @@
     <header class="lh-navbar sticky-top">
         <nav class="navbar navbar-expand-lg py-2">
             <div class="container">
-                <a class="navbar-brand me-4" href="index.html">Loot<span>Hub</span></a>
+                <a class="navbar-brand me-4" asp-controller="Home" asp-action="Index">Loot<span>Hub</span></a>
                 <form class="lh-search d-none d-lg-flex flex-grow-1 me-auto" role="search" method="get" asp-controller="Shop" asp-action="Index">
                     <div class="input-group">
                         <input class="form-control" type="search" name="search" placeholder="Mouse, klavye, kulaklık ara..." aria-label="Ürün ara">
@@ -107,11 +107,11 @@
             </div>
             <div class="col-6 col-lg-2">
                 <h3>Alışveriş</h3>
-                <ul class="list-unstyled d-grid gap-2 mb-0"><li><a href="products.html">Tüm ürünler</a></li><li><a href="products.html">Mouse</a></li><li><a href="products.html">Klavye</a></li></ul>
+                <ul class="list-unstyled d-grid gap-2 mb-0"><li><a asp-controller="Shop" asp-action="Index">Tüm ürünler</a></li><li><a asp-controller="Shop" asp-action="Index" asp-route-search="mouse">Mouse</a></li><li><a asp-controller="Shop" asp-action="Index" asp-route-search="klavye">Klavye</a></li></ul>
             </div>
             <div class="col-6 col-lg-2">
                 <h3>Hesabım</h3>
-                <ul class="list-unstyled d-grid gap-2 mb-0"><li><a href="orders.html">Siparişlerim</a></li><li><a href="addresses.html">Adreslerim</a></li><li><a asp-controller="Cart" asp-action="Index">Sepetim</a></li></ul>
+                <ul class="list-unstyled d-grid gap-2 mb-0"><li><a asp-controller="Orders" asp-action="Index">Siparişlerim</a></li><li><a asp-controller="Addresses" asp-action="Index">Adreslerim</a></li><li><a asp-controller="Cart" asp-action="Index">Sepetim</a></li></ul>
             </div>
             <div class="col-lg-4">
                 <h3>Güvenli ödeme</h3>

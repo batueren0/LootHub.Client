@@ -7,6 +7,14 @@ namespace LootHub.Client.Application.Services.Features;
 
 public class OrderService(IHttpClientFactory httpClientFactory) : IOrderService
 {
+    public async Task<ServiceResult> CancelAsync(string orderNumber, CancellationToken ct = default)
+    {
+        var client = httpClientFactory.CreateClient(ApiClient.Name);
+        var response = await client.PostAsync($"orders/{Uri.EscapeDataString(orderNumber)}/cancel", null, ct);
+
+        return await response.ToResultAsync();
+    }
+
     public async Task<ServiceResult<OrderDetailResponse>> CreateAsync(CreateOrderRequest request, CancellationToken ct = default)
     {
         var client = httpClientFactory.CreateClient(ApiClient.Name);
@@ -21,6 +29,14 @@ public class OrderService(IHttpClientFactory httpClientFactory) : IOrderService
         var response = await client.GetAsync($"orders/{Uri.EscapeDataString(orderNumber)}", ct);
 
         return await response.ToResultAsync<OrderDetailResponse>();
+    }
+
+    public async Task<ServiceResult<IReadOnlyList<OrderSummaryResponse>>> GetMyOrdersAsync(CancellationToken ct = default)
+    {
+        var client = httpClientFactory.CreateClient(ApiClient.Name);
+        var response = await client.GetAsync("orders", ct);
+
+        return await response.ToResultAsync<IReadOnlyList<OrderSummaryResponse>>();
     }
 
     public async Task<ServiceResult<StartPaymentResponse>> StartPaymentAsync(string orderNumber, CancellationToken ct = default)

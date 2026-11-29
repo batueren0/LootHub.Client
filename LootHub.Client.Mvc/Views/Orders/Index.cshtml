@@ -1,0 +1,35 @@
+﻿@model IReadOnlyList<OrderSummaryResponse>
+@{
+    ViewData["Title"] = "Siparişlerim";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<div class="container py-4" style="max-width:960px">
+    <h1 class="h2 mb-4">Siparişlerim</h1>
+
+    @if (Model.Count == 0)
+    {
+        <div class="lh-surface p-5 text-center">
+            <i class="bi bi-box-seam fs-1 text-secondary"></i>
+            <p class="mt-3 mb-3 fw-semibold">Henüz bir siparişin yok.</p>
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-primary">Alışverişe başla</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-grid gap-2">
+            @foreach (var order in Model)
+            {
+                <a asp-action="Detail" asp-route-orderNumber="@order.OrderNumber" class="lh-surface d-flex flex-wrap align-items-center gap-3 p-3 text-reset text-decoration-none">
+                    <div class="flex-grow-1" style="min-width:12rem">
+                        <div class="fw-semibold">@order.OrderNumber</div>
+                        <div class="small text-secondary">@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy", tr) · @order.ItemCount ürün</div>
+                    </div>
+                    <partial name="_StatusBadge" model="order.Status" />
+                    <span class="lh-price fs-5 ms-auto">@ProductDisplay.Price(order.TotalAmount)</span>
+                    <i class="bi bi-chevron-right text-secondary d-none d-sm-inline"></i>
+                </a>
+            }
+        </div>
+    }
+</div>

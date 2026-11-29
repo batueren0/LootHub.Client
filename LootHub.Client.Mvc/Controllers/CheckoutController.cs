@@ -62,7 +62,7 @@ public class CheckoutController(
         if (!payment.IsSuccess)
         {
             TempData["Error"] = "Siparişin oluşturuldu ama ödeme başlatılamadı. Siparişlerim'den tekrar deneyebilirsin.";
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Detail", "Orders", new { orderNumber = order.Data.OrderNumber });
         }
 
         return Redirect(payment.Data!.PaymentUrl);
