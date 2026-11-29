@@ -1,0 +1,92 @@
+﻿@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Siparişi tamamla";
+}
+
+<div class="container py-4">
+    <div class="lh-checkout-steps mb-4" aria-label="Sipariş adımları">
+        <span class="done"><span class="n"><i class="bi bi-check"></i></span>Sepet</span><span class="sep"></span>
+        <span class="current"><span class="n">2</span>Adres ve özet</span><span class="sep"></span>
+        <span><span class="n">3</span>Ödeme (iyzico)</span>
+    </div>
+    <h1 class="h2 mb-4">Siparişi tamamla</h1>
+
+    <form asp-action="Index" method="post" class="row g-4" id="checkout-form">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Teslimat adresi</h2>
+                <a asp-controller="Addresses" asp-action="Create" class="small text-accent"><i class="bi bi-plus-lg me-1"></i>Yeni adres ekle</a>
+            </div>
+
+            @if (Model.Addresses.Count == 0)
+            {
+                <div class="lh-surface p-4 mb-4 text-center">
+                    <p class="mb-3">Sipariş verebilmek için önce bir teslimat adresi eklemelisin.</p>
+                    <a asp-controller="Addresses" asp-action="Create" class="btn btn-primary">Adres ekle</a>
+                </div>
+            }
+            else
+            {
+                <span asp-validation-for="AddressId" class="text-danger small d-block mb-2"></span>
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+                    @for (var i = 0; i < Model.Addresses.Count; i++)
+                    {
+                        var address = Model.Addresses[i];
+                        // seçim yoksa ilk adres seçili gelsin
+                        var isChecked = Model.AddressId == address.Id || (Model.AddressId is null && i == 0);
+                        <div class="col">
+                            <input type="radio" class="btn-check" name="AddressId" id="a-@address.Id" value="@address.Id" checked="@isChecked">
+                            <label class="lh-surface lh-option d-block p-3 h-100" for="a-@address.Id">
+                                <span class="d-flex justify-content-between">
+                                    <span class="fw-semibold"><i class="bi bi-geo-alt me-2"></i>@address.Title</span>
+                                    <i class="bi bi-check-circle-fill lh-check"></i>
+                                </span>
+                                <span class="d-block small text-secondary mt-2">@address.Details<br>@address.City / @address.Country</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            }
+
+            <h2 class="h5 mb-3">Ödeme</h2>
+            <div class="lh-surface p-3 d-flex gap-3 align-items-center">
+                <i class="bi bi-shield-lock fs-2 text-accent"></i>
+                <div class="small">
+                    <div class="fw-semibold">Ödemeyi iyzico'nun güvenli sayfasında yapacaksın.</div>
+                    <div class="text-secondary">Kart bilgilerin LootHub'a ulaşmaz. Ödeme bitince siparişine geri döneceksin.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="lh-surface p-4 position-sticky" style="top:8.5rem">
+                <h2 class="h5 mb-3">Sipariş özeti</h2>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="d-flex justify-content-between small mb-2 gap-3">
+                        <span>@item.Quantity × @item.Name</span>
+                        <span class="text-nowrap">@ProductDisplay.Price(item.LineTotal)</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between small mb-3 mt-3"><span class="text-secondary">Kargo</span><span>Ücretsiz</span></div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-4"><span class="fw-semibold">Toplam</span><span class="lh-price">@ProductDisplay.Price(Model.Total)</span></div>
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="pay-button" disabled="@(Model.Addresses.Count == 0)">
+                    <i class="bi bi-lock me-2"></i>Ödemeye geç
+                </button>
+                <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Fiyatlar sipariş anında tekrar kontrol edilir.</p>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Çift tıklama iki sipariş oluşturmasın: form gönderilince butonu kilitle
+        document.getElementById('checkout-form').addEventListener('submit', () => {
+            const button = document.getElementById('pay-button');
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Ödeme sayfasına yönlendiriliyorsun...';
+        });
+    </script>
+}
