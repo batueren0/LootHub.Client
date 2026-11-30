@@ -1,0 +1,78 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Panel";
+    ViewData["AdminNav"] = "dashboard";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Panel</h1>
+        <p class="text-secondary mb-0 small">Hoş geldin. Bugün ilgilenmen gerekenler aşağıda.</p>
+    </div>
+    <a asp-controller="Products" asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Yeni ürün</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Orders" asp-action="Index" asp-route-status="Paid" class="lh-surface lh-stat lh-stat-accent d-block text-reset">
+            <div class="lh-stat-label"><i class="bi bi-box-seam"></i>Kargoya verilecek</div>
+            <div class="lh-stat-value">@Model.PaidCount</div>
+            <div class="small text-secondary mt-1">Ödendi durumundaki siparişler</div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Orders" asp-action="Index" asp-route-status="Shipped" class="lh-surface lh-stat d-block text-reset">
+            <div class="lh-stat-label"><i class="bi bi-truck"></i>Kargoda</div>
+            <div class="lh-stat-value">@Model.ShippedCount</div>
+            <div class="small text-secondary mt-1">Teslim bilgisi bekleniyor</div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Orders" asp-action="Index" asp-route-status="PendingPayment" class="lh-surface lh-stat d-block text-reset">
+            <div class="lh-stat-label"><i class="bi bi-hourglass-split"></i>Ödeme bekleyen</div>
+            <div class="lh-stat-value">@Model.PendingPaymentCount</div>
+            <div class="small text-secondary mt-1">Henüz ödenmemiş siparişler</div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Products" asp-action="Index" class="lh-surface lh-stat d-block text-reset">
+            <div class="lh-stat-label"><i class="bi bi-grid"></i>Ürünler</div>
+            <div class="lh-stat-value">@Model.ProductCount</div>
+            <div class="small text-secondary mt-1">Katalogdaki toplam ürün</div>
+        </a>
+    </div>
+</div>
+
+<div class="lh-surface">
+    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+        <h2 class="h5 mb-0">Kargoya verilecek siparişler</h2>
+        <a asp-controller="Orders" asp-action="Index" asp-route-status="Paid" class="small text-secondary">Tümü <i class="bi bi-arrow-right"></i></a>
+    </div>
+    @if (Model.OrdersToShip.Count == 0)
+    {
+        <p class="text-secondary p-3 mb-0">Kargoya verilecek sipariş yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table lh-table">
+                <thead><tr><th scope="col">Sipariş no</th><th scope="col">Müşteri</th><th scope="col">Tarih</th><th scope="col">Ürün</th><th scope="col" class="text-end">Tutar</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">Detay</span></th></tr></thead>
+                <tbody>
+                    @foreach (var order in Model.OrdersToShip)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><a asp-controller="Orders" asp-action="Detail" asp-route-orderNumber="@order.OrderNumber" class="lh-row-link">@order.OrderNumber</a></td>
+                            <td class="text-nowrap">@order.CustomerName</td>
+                            <td class="text-secondary small text-nowrap">@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</td>
+                            <td class="text-secondary">@order.ItemCount</td>
+                            <td class="text-end text-nowrap fw-semibold">@ProductDisplay.Price(order.TotalAmount)</td>
+                            <td><partial name="_StatusBadge" model="order.Status" /></td>
+                            <td class="lh-actions"><a asp-controller="Orders" asp-action="Detail" asp-route-orderNumber="@order.OrderNumber" class="btn btn-sm btn-ghost" aria-label="@order.OrderNumber detayı"><i class="bi bi-chevron-right"></i></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

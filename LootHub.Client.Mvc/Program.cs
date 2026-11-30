@@ -25,6 +25,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     options.LogoutPath = "/account/logout";
     options.Cookie.Name = "LootHub.Auth";
     options.SlidingExpiration = false;
+    options.AccessDeniedPath = "/account/accessdenied";
 });
 
 var app = builder.Build();
@@ -44,6 +45,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

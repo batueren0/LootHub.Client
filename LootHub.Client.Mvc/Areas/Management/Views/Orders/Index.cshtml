@@ -1,0 +1,112 @@
+﻿@model AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Siparişler";
+    ViewData["AdminNav"] = "orders";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var q = Model.Query;
+    var page = Model.Orders.Page < 1 ? 1 : Model.Orders.Page;
+    var totalPages = Model.Orders.PageSize > 0 ? Model.Orders.TotalPages : 0;
+
+    // Sekme ve sayfa linkleri için: mevcut filtreleri koruyup tek bir değeri değiştirir
+    Dictionary<string, string> Route(OrderStatus? status, string? search, int pageNo)
+    {
+        var values = new Dictionary<string, string>();
+        if (status.HasValue) values["status"] = status.Value.ToString();
+        if (!string.IsNullOrWhiteSpace(search)) values["search"] = search;
+        if (pageNo > 1) values["page"] = pageNo.ToString();
+        return values;
+    }
+
+    var tabs = new (OrderStatus? Status, string Label)[]
+    {
+        (null, "Tümü"),
+        (OrderStatus.PendingPayment, "Ödeme bekliyor"),
+        (OrderStatus.Paid, "Ödendi"),
+        (OrderStatus.Shipped, "Kargoda"),
+        (OrderStatus.Delivered, "Teslim edildi"),
+        (OrderStatus.Cancelled, "İptal edildi"),
+        (OrderStatus.Returned, "İade edildi")
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Siparişler</h1>
+        <p class="text-secondary mb-0 small">@Model.Orders.TotalCount sipariş · en yeniden eskiye</p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+    <nav class="lh-tabs" aria-label="Duruma göre filtrele">
+        @foreach (var tab in tabs)
+        {
+            var isActive = q.Status == tab.Status;
+            <a asp-action="Index" asp-all-route-data="@Route(tab.Status, q.Search, 1)" class="@(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)">@tab.Label</a>
+        }
+    </nav>
+    <form asp-action="Index" method="get" class="d-flex gap-2" role="search" style="min-width:18rem">
+        @if (q.Status.HasValue)
+        {
+            <input type="hidden" name="status" value="@q.Status">
+        }
+        <input class="form-control form-control-sm" type="search" name="search" value="@q.Search" placeholder="Sipariş no veya müşteri adı" aria-label="Sipariş ara">
+        <button class="btn btn-sm btn-outline-light" type="submit" aria-label="Ara"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+<div class="lh-surface">
+    @if (Model.Orders.Items.Count == 0)
+    {
+        <p class="text-secondary p-4 mb-0 text-center">Bu filtreye uygun sipariş yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table lh-table">
+                <thead><tr><th scope="col">Sipariş no</th><th scope="col">Müşteri</th><th scope="col">Tarih</th><th scope="col">Ürün</th><th scope="col" class="text-end">Tutar</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">Detay</span></th></tr></thead>
+                <tbody>
+                    @foreach (var order in Model.Orders.Items)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><a asp-action="Detail" asp-route-orderNumber="@order.OrderNumber" class="lh-row-link">@order.OrderNumber</a></td>
+                            <td class="text-nowrap">@order.CustomerName</td>
+                            <td class="text-secondary small text-nowrap">@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</td>
+                            <td class="text-secondary">@order.ItemCount</td>
+                            <td class="text-end text-nowrap fw-semibold">@ProductDisplay.Price(order.TotalAmount)</td>
+                            <td><partial name="_StatusBadge" model="order.Status" /></td>
+                            <td class="lh-actions"><a asp-action="Detail" asp-route-orderNumber="@order.OrderNumber" class="btn btn-sm btn-ghost" aria-label="@order.OrderNumber detayı"><i class="bi bi-chevron-right"></i></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (totalPages > 1)
+{
+    <nav class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Sayfalama">
+        <span class="small text-secondary">Sayfa @page / @totalPages</span>
+        <ul class="pagination pagination-sm mb-0">
+            @if (page > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="@Route(q.Status, q.Search, page - 1)" aria-label="Önceki"><i class="bi bi-chevron-left"></i></a></li>
+            }
+            @for (var i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+            {
+                if (i == page)
+                {
+                    <li class="page-item active" aria-current="page"><span class="page-link">@i</span></li>
+                }
+                else
+                {
+                    <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="@Route(q.Status, q.Search, i)">@i</a></li>
+                }
+            }
+            @if (page < totalPages)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="@Route(q.Status, q.Search, page + 1)" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></a></li>
+            }
+        </ul>
+    </nav>
+}

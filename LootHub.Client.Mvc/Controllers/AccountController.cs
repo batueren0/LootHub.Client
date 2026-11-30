@@ -105,4 +105,7 @@ public class AccountController(IAuthService authService) : Controller
 
         return RedirectToAction("Index", "Home");
     }
+
+    [HttpGet]
+    public IActionResult AccessDenied() => View();
 }

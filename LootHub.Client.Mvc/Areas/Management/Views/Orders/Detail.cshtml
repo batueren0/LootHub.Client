@@ -1,0 +1,128 @@
+﻿@model OrderDetailResponse
+@{
+    ViewData["Title"] = Model.OrderNumber;
+    ViewData["AdminNav"] = "orders";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+
+    var steps = new[]
+    {
+        (Status: OrderStatus.PendingPayment, Label: "Sipariş alındı", Icon: "bi-receipt"),
+        (Status: OrderStatus.Paid, Label: "Ödendi", Icon: "bi-credit-card"),
+        (Status: OrderStatus.Shipped, Label: "Kargoda", Icon: "bi-truck"),
+        (Status: OrderStatus.Delivered, Label: "Teslim edildi", Icon: "bi-house-check")
+    };
+    var currentIndex = Array.FindIndex(steps, s => s.Status == Model.Status);
+    var isClosed = Model.Status is OrderStatus.Cancelled or OrderStatus.Returned;
+}
+
+<a asp-action="Index" class="small text-secondary"><i class="bi bi-arrow-left me-1"></i>Siparişler</a>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
+    <div>
+        <h1 class="h2 mb-1">@Model.OrderNumber</h1>
+        <span class="small text-secondary">@Model.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy, HH:mm", tr) · @Model.CustomerName</span>
+    </div>
+    <partial name="_StatusBadge" model="Model.Status" />
+</div>
+
+@if (isClosed)
+{
+    <div class="alert alert-secondary d-flex align-items-center gap-2 mb-4" role="status">
+        <i class="bi @OrderDisplay.StatusIcon(Model.Status)"></i>
+        @(Model.Status == OrderStatus.Cancelled ? "Bu sipariş iptal edildi." : "Bu sipariş iade edildi.") Yapılabilecek bir işlem yok.
+    </div>
+}
+else
+{
+    <div class="lh-surface p-4 mb-4">
+        <div class="lh-steps">
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                <div class="lh-step @(i <= currentIndex ? "done" : "")"><div class="dot"><i class="bi @steps[i].Icon"></i></div>@steps[i].Label</div>
+            }
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="lh-surface">
+            <table class="table lh-table">
+                <thead><tr><th scope="col">Ürün</th><th scope="col">Adet × fiyat</th><th scope="col" class="text-end">Tutar</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.ProductName</td>
+                            <td class="text-secondary text-nowrap">@item.Quantity × @ProductDisplay.Price(item.UnitPrice)</td>
+                            <td class="text-end fw-semibold text-nowrap">@ProductDisplay.Price(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot><tr><td colspan="2" class="fw-semibold">Toplam</td><td class="text-end"><span class="lh-price">@ProductDisplay.Price(Model.TotalAmount)</span></td></tr></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-xl-4 d-grid gap-3 align-content-start">
+        <div class="lh-surface p-3">
+            <h2 class="h6 text-secondary mb-2"><i class="bi bi-person me-1"></i>Müşteri ve teslimat</h2>
+            <div class="fw-semibold">@Model.CustomerName</div>
+            <div class="small text-secondary">@Model.Address<br>@Model.Phone</div>
+        </div>
+
+        @* Durum ilerletme: Paid → Shipped, Shipped → Delivered (API: CanTransition) *@
+        @if (Model.Status is OrderStatus.Paid or OrderStatus.Shipped)
+        {
+            var next = Model.Status == OrderStatus.Paid ? OrderStatus.Shipped : OrderStatus.Delivered;
+            <div class="lh-surface p-3">
+                <h2 class="h6 text-secondary mb-3"><i class="bi bi-lightning me-1"></i>İşlemler</h2>
+                <form asp-action="UpdateStatus" method="post" class="d-grid">
+                    <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
+                    <input type="hidden" name="status" value="@next">
+                    <button type="submit" class="btn btn-primary">
+                        @if (next == OrderStatus.Shipped)
+                        {
+                            <i class="bi bi-truck me-2"></i><text>Kargoya ver</text>
+                        }
+                        else
+                        {
+                            <i class="bi bi-house-check me-2"></i><text>Teslim edildi olarak işaretle</text>
+                        }
+                    </button>
+                </form>
+            </div>
+        }
+
+        @* İptal: PendingPayment (iade yok) ve Paid (iyzico iadesi + stok) *@
+        @if (Model.Status is OrderStatus.PendingPayment or OrderStatus.Paid)
+        {
+            var isPaid = Model.Status == OrderStatus.Paid;
+            <div class="lh-surface lh-danger-zone p-3">
+                <h2 class="h6 mb-2" style="color:#f87171"><i class="bi bi-exclamation-triangle me-1"></i>Siparişi iptal et</h2>
+                <p class="small text-secondary mb-3">
+                    @(isPaid
+                        ? "Ödeme iyzico üzerinden kartına iade edilir ve ürünler stoğa geri eklenir. Bu işlem geri alınamaz."
+                        : "Ödeme henüz alınmadığı için iade yapılmaz. Sipariş iptal edilir.")
+                </p>
+                <form asp-action="Cancel" method="post" class="d-grid" onsubmit="return confirm('Sipariş iptal edilecek. Emin misin?');">
+                    <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-2"></i>@(isPaid ? "İptal et ve iade yap" : "Siparişi iptal et")</button>
+                </form>
+            </div>
+        }
+
+        @* İade: sadece Delivered *@
+        @if (Model.Status == OrderStatus.Delivered)
+        {
+            <div class="lh-surface lh-danger-zone p-3">
+                <h2 class="h6 mb-2" style="color:#f87171"><i class="bi bi-arrow-counterclockwise me-1"></i>İade al</h2>
+                <p class="small text-secondary mb-3">Ödeme iyzico üzerinden kartına iade edilir ve ürünler stoğa geri eklenir. Bu işlem geri alınamaz.</p>
+                <form asp-action="Return" method="post" class="d-grid" onsubmit="return confirm('Sipariş iade alınacak. Emin misin?');">
+                    <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-2"></i>İade al</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
