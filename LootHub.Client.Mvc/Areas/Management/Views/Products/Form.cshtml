@@ -1,0 +1,225 @@
+@model ProductFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? Model.Name : "Yeni ürün";
+    ViewData["AdminNav"] = "products";
+
+    var rows = Model.Properties.Count > 0 ? Model.Properties : new List<PropertyRowViewModel> { new() };
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a asp-action="Index">Ürünler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(isEdit ? Model.Name : "Yeni ürün")</li>
+    </ol>
+</nav>
+<h1 class="h2 mb-4">@(isEdit ? "Ürünü düzenle" : "Yeni ürün")</h1>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <form method="post" class="lh-surface p-4 d-grid gap-3" id="product-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="Id">
+                <input type="hidden" asp-for="Slug">
+                <input type="hidden" asp-for="Stock">
+            }
+
+            <div>
+                <label asp-for="Name" class="form-label small">Ürün adı</label>
+                <input asp-for="Name" class="form-control" maxlength="128">
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div>
+                <label asp-for="Description" class="form-label small">Açıklama</label>
+                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <div class="form-text">En az 20 karakter.</div>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="BrandId" class="form-label small">Marka</label>
+                    <select asp-for="BrandId" class="form-select">
+                        <option value="">Marka seçin</option>
+                        @foreach (var b in Model.Brands)
+                        {
+                            <option value="@b.Id">@b.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="BrandId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label small">Kategori</label>
+                    <select asp-for="CategoryId" class="form-select">
+                        <option value="">Kategori seçin</option>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Price" class="form-label small">Fiyat</label>
+                    <div class="input-group">
+                        <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" required>
+                        <span class="input-group-text">₺</span>
+                    </div>
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+
+                @if (!isEdit)
+                {
+                    <div class="col-md-6">
+                        <label asp-for="Stock" class="form-label small">Başlangıç stoğu</label>
+                        <input asp-for="Stock" type="number" min="0" step="1" class="form-control">
+                        <span asp-validation-for="Stock" class="text-danger small"></span>
+                    </div>
+                }
+
+                <div class="col-12">
+                    <label asp-for="ImageUrl" class="form-label small">Görsel adresi (isteğe bağlı)</label>
+                    <input asp-for="ImageUrl" type="url" class="form-control" placeholder="https://...">
+                    <div class="form-text">Boş bırakılırsa kategorinin varsayılan görseli kullanılır.</div>
+                    <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-1">
+
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h6 mb-0">Teknik özellikler</h2>
+                    <button type="button" class="btn btn-sm btn-outline-light" id="add-property"><i class="bi bi-plus-lg me-1"></i>Özellik ekle</button>
+                </div>
+                <p class="form-text mt-0">Özellik seçilmeyen veya değeri boş bırakılan satırlar kaydedilmez.</p>
+
+                <div class="d-grid gap-2" id="property-rows">
+                    @for (var i = 0; i < rows.Count; i++)
+                    {
+                        <div class="row g-2 align-items-center" data-property-row>
+                            <div class="col-5">
+                                <select class="form-select" name="Properties[@i].PropertyId" aria-label="Özellik">
+                                    <option value="">Özellik seçin</option>
+                                    @foreach (var prop in Model.AllProperties)
+                                    {
+                                        <option value="@prop.Id" selected="@(rows[i].PropertyId == prop.Id)">@prop.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col">
+                                <input class="form-control" name="Properties[@i].Value" value="@rows[i].Value" maxlength="150" aria-label="Değer" placeholder="Değer">
+                            </div>
+                            <div class="col-auto">
+                                <button type="button" class="btn btn-ghost" data-remove-row aria-label="Özelliği kaldır"><i class="bi bi-x-lg"></i></button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-2">
+                <a asp-action="Index" class="btn btn-outline-light">Vazgeç</a>
+                <button type="submit" class="btn btn-primary">@(isEdit ? "Kaydet" : "Ürünü oluştur")</button>
+            </div>
+        </form>
+    </div>
+
+    @if (isEdit)
+    {
+        var returnUrl = Url.Action("Edit", new { slug = Model.Slug });
+
+        <div class="col-xl-4 d-grid gap-3 align-content-start">
+            <div class="lh-surface p-3">
+                <h2 class="h6 text-secondary mb-2"><i class="bi bi-boxes me-1"></i>Stok</h2>
+                <div class="d-flex align-items-baseline gap-2 mb-3">
+                    <span class="lh-big-number">@Model.Stock</span>
+                    <span class="lh-stock @ProductDisplay.StockCss(Model.Stock)">@ProductDisplay.StockLabel(Model.Stock)</span>
+                </div>
+                <form asp-action="Stock" asp-route-id="@Model.Id" method="post" class="d-grid gap-2">
+                    <input type="hidden" name="returnUrl" value="@returnUrl">
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <select class="form-select" name="stockAction" aria-label="Stok işlemi">
+                                <option value="Increase">Ekle (+)</option>
+                                <option value="Decrease">Çıkar (−)</option>
+                                <option value="Renew">Şuna ayarla (=)</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <input class="form-control" type="number" min="0" step="1" name="quantity" value="10" aria-label="Adet" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-light">Stoğu güncelle</button>
+                </form>
+            </div>
+
+            <div class="lh-surface p-3">
+                <h2 class="h6 text-secondary mb-2"><i class="bi bi-eye me-1"></i>Mağazada</h2>
+                <a asp-area="" asp-controller="Shop" asp-action="Product" asp-route-slug="@Model.Slug" target="_blank" class="small">Ürün sayfasını aç <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+            </div>
+
+            <div class="lh-surface lh-danger-zone p-3">
+                <h2 class="h6 mb-2 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Ürünü sil</h2>
+                <p class="small text-secondary mb-3">Ürün katalogdan kaldırılır. Geçmiş siparişlerdeki kopyası etkilenmez.</p>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Ürün silinecek. Emin misin?');">
+                    <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-trash me-2"></i>Ürünü sil</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+<template id="property-row-template">
+    <div class="row g-2 align-items-center" data-property-row>
+        <div class="col-5">
+            <select class="form-select" data-field="PropertyId" aria-label="Özellik">
+                <option value="">Özellik seçin</option>
+                @foreach (var prop in Model.AllProperties)
+                {
+                    <option value="@prop.Id">@prop.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col">
+            <input class="form-control" data-field="Value" maxlength="150" aria-label="Değer" placeholder="Değer">
+        </div>
+        <div class="col-auto">
+            <button type="button" class="btn btn-ghost" data-remove-row aria-label="Özelliği kaldır"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        (() => {
+            const container = document.getElementById('property-rows');
+            const template = document.getElementById('property-row-template');
+
+            function renumber() {
+                container.querySelectorAll('[data-property-row]').forEach((row, i) => {
+                    row.querySelector('select').name = `Properties[${i}].PropertyId`;
+                    row.querySelector('input').name = `Properties[${i}].Value`;
+                });
+            }
+
+            document.getElementById('add-property').addEventListener('click', () => {
+                container.appendChild(template.content.cloneNode(true));
+                renumber();
+                container.lastElementChild.querySelector('select').focus();
+            });
+
+            container.addEventListener('click', e => {
+                const button = e.target.closest('[data-remove-row]');
+                if (!button) return;
+                button.closest('[data-property-row]').remove();
+                renumber();
+            });
+        })();
+    </script>
+}

@@ -27,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<IAddressService, AddressService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IAdminOrderService, AdminOrderService>();
+        services.AddScoped<IAdminProductService, AdminProductService>();
+        services.AddScoped<IPropertyService, PropertyService>();
 
         return services;
     }

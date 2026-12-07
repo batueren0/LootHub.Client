@@ -1,5 +1,4 @@
 ﻿using LootHub.Client.Application.Common;
-using LootHub.Client.Application.DTOs.Catalog;
 using LootHub.Client.Application.DTOs.Order;
 using LootHub.Client.Application.Services.Interfaces;
 using Microsoft.AspNetCore.WebUtilities;
@@ -9,14 +8,6 @@ namespace LootHub.Client.Application.Services.Features;
 
 public class AdminOrderService(IHttpClientFactory httpClientFactory) : IAdminOrderService
 {
-    public async Task<ServiceResult> CancelAsync(string orderNumber, CancellationToken ct = default)
-    {
-        var client = httpClientFactory.CreateClient(ApiClient.Name);
-        var response = await client.PostAsync($"admin/orders/{Uri.EscapeDataString(orderNumber)}/cancel", null, ct);
-
-        return await response.ToResultAsync();
-    }
-
     public async Task<ServiceResult<OrderDetailResponse>> GetByOrderNumberAsync(string orderNumber, CancellationToken ct = default)
     {
         var client = httpClientFactory.CreateClient(ApiClient.Name);
@@ -60,4 +51,13 @@ public class AdminOrderService(IHttpClientFactory httpClientFactory) : IAdminOrd
 
         return await response.ToResultAsync();
     }
+
+    public async Task<ServiceResult> CancelAsync(string orderNumber, CancellationToken ct = default)
+    {
+        var client = httpClientFactory.CreateClient(ApiClient.Name);
+        var response = await client.PostAsync($"admin/orders/{Uri.EscapeDataString(orderNumber)}/cancel", null, ct);
+
+        return await response.ToResultAsync();
+    }
+
 }

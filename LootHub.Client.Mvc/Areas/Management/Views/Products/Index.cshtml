@@ -1,0 +1,118 @@
+@model AdminProductsViewModel
+@{
+    ViewData["Title"] = "Ürünler";
+    ViewData["AdminNav"] = "products";
+    var q = Model.Query;
+    var currentPage = Model.Products.Page < 1 ? 1 : Model.Products.Page;
+    var totalPages = Model.Products.PageSize > 0 ? Model.Products.TotalPages : 0;
+
+    Dictionary<string, string> Route(int pageNo)
+    {
+        var values = new Dictionary<string, string>();
+        if (!string.IsNullOrWhiteSpace(q.Search)) values["search"] = q.Search;
+        if (q.CategoryId.HasValue) values["categoryId"] = q.CategoryId.Value.ToString();
+        if (pageNo > 1) values["page"] = pageNo.ToString();
+        return values;
+    }
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Ürünler</h1>
+        <p class="text-secondary mb-0 small">@Model.Products.TotalCount ürün</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Yeni ürün</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-7">
+        <input class="form-control" type="search" name="search" value="@q.Search" placeholder="Ürün adı ara" aria-label="Ürün ara">
+    </div>
+    <div class="col-8 col-md-3">
+        <select class="form-select" name="categoryId" aria-label="Kategori">
+            <option value="">Tüm kategoriler</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(q.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-4 col-md-2 d-grid">
+        <button class="btn btn-outline-light" type="submit"><i class="bi bi-search me-1"></i>Ara</button>
+    </div>
+</form>
+
+<div class="lh-surface">
+    @if (Model.Products.Items.Count == 0)
+    {
+        <p class="text-secondary p-4 mb-0 text-center">Bu filtreye uygun ürün yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table lh-table">
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="visually-hidden">Görsel</span></th>
+                        <th scope="col">Ürün</th>
+                        <th scope="col">Marka</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col" class="text-end">Fiyat</th>
+                        <th scope="col">Stok</th>
+                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Products.Items)
+                    {
+                        <tr>
+                            <td><div class="lh-media lh-media-thumb"><img src="@(p.ImageUrl ?? ProductDisplay.CategoryImage(p.CategoryName))" alt="" loading="lazy"></div></td>
+                            <td>
+                                <a asp-action="Edit" asp-route-slug="@p.Slug" class="lh-row-link">@p.Name</a>
+                                <div class="small text-secondary">@p.Slug</div>
+                            </td>
+                            <td class="text-nowrap"><span lang="en">@p.BrandName</span></td>
+                            <td class="text-secondary text-nowrap">@p.CategoryName</td>
+                            <td class="text-end text-nowrap fw-semibold">@ProductDisplay.Price(p.Price)</td>
+                            <td class="text-nowrap"><span class="lh-stock @ProductDisplay.StockCss(p.Stock)">@ProductDisplay.StockLabel(p.Stock)</span> <span class="small text-secondary">(@p.Stock)</span></td>
+                            <td class="lh-actions text-nowrap">
+                                <a asp-action="Edit" asp-route-slug="@p.Slug" class="btn btn-sm btn-outline-light" aria-label="@p.Name düzenle"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm="@p.Name silinecek. Emin misin?" onsubmit="return confirm(this.dataset.confirm);">
+                                    <button type="submit" class="btn btn-sm btn-ghost" aria-label="@p.Name sil"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (totalPages > 1)
+{
+    <nav class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Sayfalama">
+        <span class="small text-secondary">Sayfa @currentPage / @totalPages</span>
+        <ul class="pagination pagination-sm mb-0">
+            @if (currentPage > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="@Route(currentPage - 1)" aria-label="Önceki"><i class="bi bi-chevron-left"></i></a></li>
+            }
+            @for (var i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+            {
+                if (i == currentPage)
+                {
+                    <li class="page-item active" aria-current="page"><span class="page-link">@i</span></li>
+                }
+                else
+                {
+                    <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="@Route(i)">@i</a></li>
+                }
+            }
+            @if (currentPage < totalPages)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-all-route-data="@Route(currentPage + 1)" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></a></li>
+            }
+        </ul>
+    </nav>
+}

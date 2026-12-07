@@ -1,6 +1,8 @@
-using LootHub.Client.Application;
+﻿using LootHub.Client.Application;
 using LootHub.Client.Mvc.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +39,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+var invariant = CultureInfo.InvariantCulture;
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(invariant),
+    SupportedCultures = [invariant],
+    SupportedUICultures = [invariant]
+});
 app.UseRouting();
 
 app.UseSession();
@@ -54,6 +64,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
