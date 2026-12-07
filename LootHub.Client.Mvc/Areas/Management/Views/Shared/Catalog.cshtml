@@ -1,0 +1,91 @@
+@model CatalogPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["AdminNav"] = Model.NavKey;
+    var isEdit = Model.EditId.HasValue;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">@Model.Title</h1>
+        <p class="text-secondary mb-0 small">@Model.Items.Count kayıt</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7 col-xl-8">
+        <div class="lh-surface">
+            @if (Model.Items.Count == 0)
+            {
+                <p class="text-secondary p-4 mb-0 text-center">Henüz kayıt yok. Sağdaki formdan ekleyebilirsin.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table lh-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ad</th>
+                                @if (Model.ShowSlug)
+                                {
+                                    <th scope="col">Slug</th>
+                                }
+                                <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                var isEditing = Model.EditId == item.Id;
+                                <tr class="@(isEditing ? "table-active" : "")">
+                                    <td class="fw-semibold">@item.Name</td>
+                                    @if (Model.ShowSlug)
+                                    {
+                                        <td class="text-secondary small">@item.Slug</td>
+                                    }
+                                    <td class="lh-actions text-nowrap">
+                                        <a asp-action="Index" asp-route-edit="@item.Id" class="btn btn-sm btn-outline-light" aria-label="@item.Name düzenle"><i class="bi bi-pencil"></i></a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="@item.Name silinecek. Emin misin?" onsubmit="return confirm(this.dataset.confirm);">
+                                            <button type="submit" class="btn btn-sm btn-ghost" aria-label="@item.Name sil"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5 col-xl-4">
+        <form asp-action="Save" method="post" class="lh-surface p-3 d-grid gap-3 lh-sticky-form">
+            <h2 class="h6 mb-0">@(isEdit ? $"{Model.ItemLabel} düzenle" : $"Yeni {Model.ItemLabel.ToLower(new System.Globalization.CultureInfo("tr-TR"))}")</h2>
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+            <input type="hidden" asp-for="EditId">
+
+            <div>
+                <label asp-for="Name" class="form-label small">Ad</label>
+                <input asp-for="Name" class="form-control" maxlength="100" autofocus="@isEdit">
+                @if (Model.ShowSlug)
+                {
+                    <div class="form-text">Slug (adres adı) API tarafından otomatik üretilir.</div>
+                }
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                @if (isEdit)
+                {
+                    <a asp-action="Index" class="btn btn-outline-light">Vazgeç</a>
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-check-lg me-2"></i>Kaydet</button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-plus-lg me-2"></i>Ekle</button>
+                }
+            </div>
+        </form>
+    </div>
+</div>

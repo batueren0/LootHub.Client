@@ -292,3 +292,5 @@ label[for], .lh-option, .lh-chip, .dropdown-item { cursor: pointer; }
 .btn-outline-danger { --bs-btn-color: #f87171; --bs-btn-border-color: rgba(248, 113, 113, .5); --bs-btn-hover-bg: #f87171; --bs-btn-hover-border-color: #f87171; --bs-btn-hover-color: #0c0d0f; }
 
 .lh-big-number { font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 2rem; color: #fff; line-height: 1.1; }
+
+.lh-sticky-form { position: sticky; top: 1rem; }

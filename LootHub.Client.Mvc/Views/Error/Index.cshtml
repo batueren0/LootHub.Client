@@ -1,0 +1,28 @@
+@model int
+@{
+    var isNotFound = Model == 404;
+    ViewData["Title"] = isNotFound ? "Sayfa bulunamadı" : "Bir şeyler ters gitti";
+}
+
+<div class="container py-5" style="max-width:640px">
+    <div class="lh-surface p-4 p-md-5 text-center">
+        <div class="mx-auto mb-3 rounded-circle d-grid" style="width:80px;height:80px;place-items:center;background:var(--lh-surface-2)">
+            <i class="bi @(isNotFound ? "bi-joystick" : "bi-bug")" style="font-size:2.2rem;color:var(--lh-accent)"></i>
+        </div>
+        <p class="text-secondary small mb-1">Hata @Model</p>
+        @if (isNotFound)
+        {
+            <h1 class="h2">Bu sayfa oyundan düşmüş</h1>
+            <p class="text-secondary mb-4">Aradığın sayfa ya da ürün bulunamadı. Adres yanlış yazılmış ya da ürün katalogdan kaldırılmış olabilir.</p>
+        }
+        else
+        {
+            <h1 class="h2">Bir şeyler ters gitti</h1>
+            <p class="text-secondary mb-4">Beklenmeyen bir hata oluştu. Birkaç saniye sonra tekrar dene; sorun devam ederse ana sayfadan devam edebilirsin.</p>
+        }
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+            <a asp-area="" asp-controller="Shop" asp-action="Index" class="btn btn-outline-light">Tüm ürünler</a>
+        </div>
+    </div>
+</div>
