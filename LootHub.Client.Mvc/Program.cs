@@ -34,10 +34,9 @@ var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error");
     app.UseHsts();
 }
-
 app.UseHttpsRedirection();
 
 var invariant = CultureInfo.InvariantCulture;
@@ -47,6 +46,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = [invariant],
     SupportedUICultures = [invariant]
 });
+
+app.UseStatusCodePagesWithReExecute("/error", "?code={0}");
 app.UseRouting();
 
 app.UseSession();
