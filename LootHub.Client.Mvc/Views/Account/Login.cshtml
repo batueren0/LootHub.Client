@@ -16,7 +16,7 @@
         <div class="col-lg-6 p-4 p-md-5">
             <h1 class="h3 mb-1">Tekrar hoş geldin</h1>
             <p class="text-secondary small mb-4">Siparişlerini görmek ve alışverişe devam etmek için giriş yap.</p>
-            <div asp-validation-summary="ModelOnly" class="text-danger small"><i class="bi bi-exclamation-circle me-2"></i>E-posta veya şifre hatalı.</div>
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
             <form class="d-grid gap-3" asp-action="Login" method="post">
                 <div>
                     <label asp-for="Email" class="form-label small">E-posta</label><input asp-for="Email" class="form-control" autocomplete="email"> <span asp-validation-for="Email" class="text-danger small"></span>
