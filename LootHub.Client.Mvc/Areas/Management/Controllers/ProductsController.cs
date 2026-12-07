@@ -188,7 +188,6 @@ public class ProductsController(
         vm.Name.Trim(),
         vm.Description.Trim(),
         vm.Price,
-        vm.Stock,
         string.IsNullOrWhiteSpace(vm.ImageUrl) ? null : vm.ImageUrl.Trim(),
         vm.BrandId!.Value,
         vm.CategoryId!.Value,
