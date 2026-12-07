@@ -294,3 +294,7 @@ label[for], .lh-option, .lh-chip, .dropdown-item { cursor: pointer; }
 .lh-big-number { font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 2rem; color: #fff; line-height: 1.1; }
 
 .lh-sticky-form { position: sticky; top: 1rem; }
+
+.lh-modal { background: var(--lh-surface); border: 1px solid var(--lh-border); border-radius: 1rem; }
+
+.lh-chart { position: relative; height: 260px; }

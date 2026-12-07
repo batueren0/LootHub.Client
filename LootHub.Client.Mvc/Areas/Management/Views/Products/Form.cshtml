@@ -167,7 +167,7 @@
             <div class="lh-surface lh-danger-zone p-3">
                 <h2 class="h6 mb-2 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Ürünü sil</h2>
                 <p class="small text-secondary mb-3">Ürün katalogdan kaldırılır. Geçmiş siparişlerdeki kopyası etkilenmez.</p>
-                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Ürün silinecek. Emin misin?');">
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="@Model.Name katalogdan kaldırılacak." data-confirm-ok="Evet, sil">
                     <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-trash me-2"></i>Ürünü sil</button>
                 </form>
             </div>

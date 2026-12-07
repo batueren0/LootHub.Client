@@ -77,7 +77,7 @@
                             <td class="text-nowrap"><span class="lh-stock @ProductDisplay.StockCss(p.Stock)">@ProductDisplay.StockLabel(p.Stock)</span> <span class="small text-secondary">(@p.Stock)</span></td>
                             <td class="lh-actions text-nowrap">
                                 <a asp-action="Edit" asp-route-slug="@p.Slug" class="btn btn-sm btn-outline-light" aria-label="@p.Name düzenle"><i class="bi bi-pencil"></i></a>
-                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm="@p.Name silinecek. Emin misin?" onsubmit="return confirm(this.dataset.confirm);">
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm="@p.Name katalogdan kaldırılacak." data-confirm-ok="Evet, sil">
                                     <button type="submit" class="btn btn-sm btn-ghost" aria-label="@p.Name sil"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

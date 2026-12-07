@@ -44,6 +44,38 @@
     </div>
 </div>
 
+<div class="lh-surface p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-1">Son 30 gün satışlar</h2>
+            <p class="small text-secondary mb-0">Ödendi, kargoda ve teslim edildi durumundaki siparişler · Türkiye saatine göre</p>
+        </div>
+        @if (Model.Sales is not null)
+        {
+            <div class="d-flex gap-4 text-end">
+                <div>
+                    <div class="small text-secondary">Ciro</div>
+                    <div class="fw-semibold">@ProductDisplay.Price(Model.Sales.TotalRevenue)</div>
+                </div>
+                <div>
+                    <div class="small text-secondary">Sipariş</div>
+                    <div class="fw-semibold">@Model.Sales.TotalOrders</div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (Model.Sales is null)
+    {
+        <p class="text-secondary mb-0">Satış verisi şu an alınamadı.</p>
+    }
+    else
+    {
+        <div class="lh-chart">
+            <canvas id="sales-chart" role="img" aria-label="Son 30 günün günlük ciro grafiği. Toplam @ProductDisplay.Price(Model.Sales.TotalRevenue), @Model.Sales.TotalOrders sipariş."></canvas>
+        </div>
+    }
+</div>
+
 <div class="lh-surface">
     <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
         <h2 class="h5 mb-0">Kargoya verilecek siparişler</h2>
@@ -76,3 +108,69 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    @if (Model.Sales is not null)
+    {
+        var points = Model.Sales.Days.Select(d => new
+        {
+            label = d.Date.ToString("dd.MM", tr),
+            revenue = d.Revenue,
+            orders = d.OrderCount
+        });
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (() => {
+                const points = @Json.Serialize(points);
+                const css = getComputedStyle(document.documentElement);
+                const accent = css.getPropertyValue('--lh-accent').trim() || '#c8f031';
+                const muted = css.getPropertyValue('--lh-muted').trim() || '#9ca2ad';
+                const border = css.getPropertyValue('--lh-border').trim() || '#2a2d33';
+                const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+    
+                new Chart(document.getElementById('sales-chart'), {
+                    type: 'line',
+                    data: {
+                        labels: points.map(p => p.label),
+                        datasets: [{
+                            label: 'Ciro',
+                            data: points.map(p => p.revenue),
+                            borderColor: accent,
+                            backgroundColor: 'rgba(200, 240, 49, .12)',
+                            fill: true,
+                            tension: .3,
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            pointHoverBackgroundColor: accent
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                displayColors: false,
+                                callbacks: {
+                                    label: ctx => money.format(ctx.parsed.y),
+                                    afterLabel: ctx => `${points[ctx.dataIndex].orders} sipariş`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: muted, maxTicksLimit: 8 } },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: border },
+                                border: { display: false },
+                                ticks: { color: muted, maxTicksLimit: 5, callback: v => money.format(v) }
+                            }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
+}

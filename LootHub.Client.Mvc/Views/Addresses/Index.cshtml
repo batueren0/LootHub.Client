@@ -34,7 +34,7 @@
                         <div class="small text-secondary flex-grow-1">@address.Details<br>@address.City / @address.Country</div>
                         <div class="d-flex gap-2 mt-3">
                             <a asp-action="Edit" asp-route-id="@address.Id" class="btn btn-sm btn-outline-light"><i class="bi bi-pencil me-1"></i>Düzenle</a>
-                            <form asp-action="Delete" asp-route-id="@address.Id" method="post" onsubmit="return confirm('Bu adresi silmek istediğine emin misin?');">
+                            <form asp-action="Delete" asp-route-id="@address.Id" method="post" data-confirm="Bu adres silinecek." data-confirm-ok="Evet, sil">
                                 <button type="submit" class="btn btn-sm btn-ghost"><i class="bi bi-trash me-1"></i>Sil</button>
                             </form>
                         </div>

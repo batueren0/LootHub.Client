@@ -105,7 +105,7 @@ else
                         ? "Ödeme iyzico üzerinden kartına iade edilir ve ürünler stoğa geri eklenir. Bu işlem geri alınamaz."
                         : "Ödeme henüz alınmadığı için iade yapılmaz. Sipariş iptal edilir.")
                 </p>
-                <form asp-action="Cancel" method="post" class="d-grid" onsubmit="return confirm('Sipariş iptal edilecek. Emin misin?');">
+                <form asp-action="Cancel" method="post" class="d-grid" data-confirm="Sipariş iptal edilecek, ödeme kartına iade edilecek ve ürünler stoğa geri eklenecek. Bu işlem geri alınamaz." data-confirm-ok="Evet, iptal et">
                     <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
                     <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-2"></i>@(isPaid ? "İptal et ve iade yap" : "Siparişi iptal et")</button>
                 </form>
@@ -118,7 +118,7 @@ else
             <div class="lh-surface lh-danger-zone p-3">
                 <h2 class="h6 mb-2" style="color:#f87171"><i class="bi bi-arrow-counterclockwise me-1"></i>İade al</h2>
                 <p class="small text-secondary mb-3">Ödeme iyzico üzerinden kartına iade edilir ve ürünler stoğa geri eklenir. Bu işlem geri alınamaz.</p>
-                <form asp-action="Return" method="post" class="d-grid" onsubmit="return confirm('Sipariş iade alınacak. Emin misin?');">
+                <form asp-action="Return" method="post" class="d-grid" data-confirm="Sipariş iade alınacak, ödeme kartına iade edilecek ve ürünler stoğa geri eklenecek. Bu işlem geri alınamaz." data-confirm-ok="Evet, iade al">
                     <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
                     <button type="submit" class="btn btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-2"></i>İade al</button>
                 </form>

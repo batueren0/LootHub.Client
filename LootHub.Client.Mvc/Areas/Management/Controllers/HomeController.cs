@@ -11,7 +11,8 @@ namespace LootHub.Client.Mvc.Areas.Management.Controllers;
 [Authorize(Roles = "Admin")]
 public class HomeController(
     IAdminOrderService adminOrderService,
-    IProductService productService
+    IProductService productService,
+    IAdminStatsService adminStatsService
     ) : Controller
 {
     [HttpGet]
@@ -37,13 +38,16 @@ public class HomeController(
 
         var products = await productService.GetPagedAsync(new ProductQuery { PageSize = 1 }, ct);
 
+        var sales = await adminStatsService.GetSalesAsync(30 ,ct);
+
         var model = new DashboardViewModel
         {
             PaidCount = paid.Data?.TotalCount ?? 0,
             ShippedCount = shipped.Data?.TotalCount ?? 0,
             PendingPaymentCount = pending.Data?.TotalCount ?? 0,
             ProductCount = products.Data?.TotalCount ?? 0,
-            OrdersToShip = paid.Data?.Items ?? []
+            OrdersToShip = paid.Data?.Items ?? [],
+            Sales = sales.Data
         };
 
         return View(model);

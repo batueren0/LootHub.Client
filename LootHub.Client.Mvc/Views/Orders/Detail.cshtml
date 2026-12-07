@@ -81,7 +81,7 @@
                             <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-credit-card me-2"></i>Ödemeyi tamamla</button>
                         </form>
-                        <form asp-action="Cancel" method="post" class="d-grid" onsubmit="return confirm('Siparişi iptal etmek istediğine emin misin?');">
+                        <form asp-action="Cancel" method="post" class="d-grid" data-confirm="Sipariş iptal edilecek. Ödeme yapılmadığı için iade gerekmez." data-confirm-ok="Evet, iptal et">
                             <input type="hidden" name="orderNumber" value="@Model.OrderNumber">
                             <button type="submit" class="btn btn-outline-light"><i class="bi bi-x-circle me-2"></i>Siparişi iptal et</button>
                         </form>

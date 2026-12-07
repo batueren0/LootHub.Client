@@ -45,7 +45,7 @@
                                     }
                                     <td class="lh-actions text-nowrap">
                                         <a asp-action="Index" asp-route-edit="@item.Id" class="btn btn-sm btn-outline-light" aria-label="@item.Name düzenle"><i class="bi bi-pencil"></i></a>
-                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="@item.Name silinecek. Emin misin?" onsubmit="return confirm(this.dataset.confirm);">
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="@item.Name silinecek." data-confirm-ok="Evet, sil">
                                             <button type="submit" class="btn btn-sm btn-ghost" aria-label="@item.Name sil"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>
