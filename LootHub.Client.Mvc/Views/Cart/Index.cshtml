@@ -25,7 +25,7 @@
                     {
                         var maxQuantity = Math.Min(10, item.Stock);
                         <div class="d-flex flex-wrap gap-3 align-items-center p-3 border-bottom">
-                            <div class="lh-media lh-media-thumb"><img src="@(item.ImageUrl ?? ProductDisplay.CategoryImage(item.CategoryName))" alt=""></div>
+                            <div class="lh-media lh-media-thumb"><img src="@(item.ImageUrl ?? ProductDisplay.CategoryImage(item.CategoryName))" class="@(item.ImageUrl is null ? null : "lh-photo")" onerror="this.onerror=null;this.classList.remove('lh-photo');this.src='@ProductDisplay.CategoryImage(item.CategoryName)'" alt=""></div>
                             <div class="flex-grow-1" style="min-width:10rem">
                                 <a asp-controller="Shop" asp-action="Product" asp-route-slug="@item.Slug" class="fw-semibold">@item.Name</a>
                                 <div class="small text-secondary">@ProductDisplay.Price(item.UnitPrice) / adet</div>

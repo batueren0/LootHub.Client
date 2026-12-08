@@ -66,7 +66,7 @@
                     @foreach (var p in Model.Products.Items)
                     {
                         <tr>
-                            <td><div class="lh-media lh-media-thumb"><img src="@(p.ImageUrl ?? ProductDisplay.CategoryImage(p.CategoryName))" alt="" loading="lazy"></div></td>
+                            <td><div class="lh-media lh-media-thumb"><img src="@(p.ImageUrl ?? ProductDisplay.CategoryImage(p.CategoryName))" class="@(p.ImageUrl is null ? null : "lh-photo")" onerror="this.onerror=null;this.classList.remove('lh-photo');this.src='@ProductDisplay.CategoryImage(p.CategoryName)'" alt="" loading="lazy"></div></td>
                             <td>
                                 <a asp-action="Edit" asp-route-slug="@p.Slug" class="lh-row-link">@p.Name</a>
                                 <div class="small text-secondary">@p.Slug</div>

@@ -17,7 +17,7 @@
     <div class="row g-4 g-lg-5">
         <div class="col-md-6">
             <div class="lh-media lh-media-square">
-                <img src="@(Model.ImageUrl ?? ProductDisplay.CategoryImage(Model.CategoryName))" alt="@Model.Name">
+                <img src="@(Model.ImageUrl ?? ProductDisplay.CategoryImage(Model.CategoryName))" class="@(Model.ImageUrl is null ? null : "lh-photo")" onerror="this.onerror=null;this.classList.remove('lh-photo');this.src='@ProductDisplay.CategoryImage(Model.CategoryName)'" alt="@Model.Name">
             </div>
         </div>
 
