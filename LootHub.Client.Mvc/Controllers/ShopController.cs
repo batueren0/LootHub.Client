@@ -36,7 +36,11 @@ public class ShopController(
         if (!result.IsSuccess && result.StatusCode == 404)
             return NotFound();
         if (!result.IsSuccess)
+        {
+            TempData["Error"] = result.ErrorMessage;
             return RedirectToAction("Index", "Home");
+        }
+            
 
         return View(result.Data);
     }

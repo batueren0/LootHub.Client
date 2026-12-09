@@ -20,7 +20,7 @@ public class CheckoutController(
         if(cartService.Count() == 0)
         {
             TempData["Error"] = "Sepetin boş.";
-            RedirectToAction("Index", "Cart");
+            return RedirectToAction("Index", "Cart");
         }
 
         var addresses = await addressService.GetAllAsync(ct);
@@ -37,18 +37,18 @@ public class CheckoutController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(CheckoutViewModel model, CancellationToken ct = default)
     {
-        var sepet = cartService.GetItems();
-        if (sepet.Count() == 0)
-             RedirectToAction("Index", "Cart");
+        var basket = cartService.GetItems();
+        if (basket.Count == 0)
+             return RedirectToAction("Index", "Cart");
 
         if (!ModelState.IsValid)
         {
-            model.Items = sepet;
+            model.Items = basket;
             model.Addresses = (await addressService.GetAllAsync(ct)).Data ?? [];
             return View(model);
         }
 
-        var items = sepet.Select(x => new OrderItemRequest(x.ProductId, x.Quantity)).ToList();
+        var items = basket.Select(x => new OrderItemRequest(x.ProductId, x.Quantity)).ToList();
         var order = await orderService.CreateAsync(new CreateOrderRequest(model.AddressId!.Value, items),ct);
         if (!order.IsSuccess)
         {

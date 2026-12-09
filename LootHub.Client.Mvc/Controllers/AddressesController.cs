@@ -3,7 +3,6 @@ using LootHub.Client.Application.Services.Interfaces;
 using LootHub.Client.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics.Metrics;
 
 namespace LootHub.Client.Mvc.Controllers;
 
@@ -45,16 +44,21 @@ public class AddressesController(IAddressService addressService) : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
     {
-        var address = await addressService.GetByIdAsync(id, ct);
-        if (!address.IsSuccess)
+        var model = await addressService.GetByIdAsync(id, ct);
+        if (model.StatusCode == 404)
             return NotFound();
+        if (!model.IsSuccess)
+        {
+            TempData["Error"] = model.ErrorMessage;
+            return RedirectToAction(nameof(Index));
+        }
 
         var addressReponse = new AddressFormViewModel
         {
-            Title = address.Data!.Title,
-            Details = address.Data!.Details,
-            City = address.Data!.City,
-            Country = address.Data!.Country,
+            Title = model.Data!.Title,
+            Details = model.Data!.Details,
+            City = model.Data!.City,
+            Country = model.Data!.Country,
         };
 
         return View(addressReponse);
@@ -84,7 +88,7 @@ public class AddressesController(IAddressService addressService) : Controller
         var result = await addressService.DeleteAsync(id, ct);
         if (!result.IsSuccess)
         {
-            TempData["Error"] = "Adres silinemedi.";
+            TempData["Error"] = result.ErrorMessage;
             return RedirectToAction(nameof(Index));
         }
         TempData["Success"] = "Adres silindi.";

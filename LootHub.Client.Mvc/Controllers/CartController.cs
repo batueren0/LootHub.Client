@@ -22,7 +22,7 @@ public class CartController(ICartService cartService, IProductService productSer
         var result = await productService.GetBySlugAsync(slug, ct);
         if (!result.IsSuccess)
         {
-            TempData["Error"] = "Ürün bulunamadı.";
+            TempData["Error"] = result.ErrorMessage;
             return RedirectBack(returnUrl);
         }
         if(result.Data!.Stock <= 0)
