@@ -35,7 +35,7 @@
             {
                 <p class="text-secondary mb-2">@Model.ErrorMessage</p>
             }
-            <p class="text-secondary mb-4">Siparişin (@Model.OrderNumber) ödeme bekliyor; Siparişlerim sayfasından tekrar deneyebilirsin.</p>
+            <p class="text-secondary mb-4">Siparişinin (@Model.OrderNumber) son durumunu ve varsa tekrar ödeme seçeneğini sipariş detayında görebilirsin.</p>
             <div class="d-flex flex-wrap gap-2 justify-content-center">
                 @* Faz 6: tekrar öde butonu sipariş detayında *@
                 <a asp-controller="Orders" asp-action="Detail" asp-route-orderNumber="@Model.OrderNumber" class="btn btn-primary">Siparişe git</a>
