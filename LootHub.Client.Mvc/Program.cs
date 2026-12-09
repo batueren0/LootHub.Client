@@ -1,4 +1,5 @@
 ﻿using LootHub.Client.Application;
+using LootHub.Client.Mvc.Filters;
 using LootHub.Client.Mvc.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
@@ -8,7 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddClientApplication(builder.Configuration);
 builder.Services.AddRouting(o => o.LowercaseUrls = true);
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<AntiforgeryFailureFilter>();
+});
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
